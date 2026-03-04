@@ -46,7 +46,7 @@ public class ITServiceDeskSystem {
 
         // Dummy ticket added for testing IT staff features
         ticketIDs[totalTickets] = nextTicketID++;
-        ticketRequesterID[totalTickets] = "N12345";
+        ticketRequesterID[totalTickets] = "N01779255";
         ticketStatus[totalTickets] = "Open";
         totalTickets++;
 
@@ -82,11 +82,11 @@ public class ITServiceDeskSystem {
     // PRELOAD TECHNICIAN ACCOUNTS
 
     static void initializeTechnicians() {
-        addUser("parth", "parth123", "TECHNICIAN", "N/A");
-        addUser("kanayo", "kanayo123", "TECHNICIAN", "N/A");
-        addUser("sahil", "sahil123", "TECHNICIAN", "N/A");
-        addUser("li", "li123", "TECHNICIAN", "N/A");
-        addUser("brain", "brain123", "TECHNICIAN", "N/A");
+        addUser("parth", "parth", "TECHNICIAN", "N/A");
+        addUser("kanayo", "kanayo", "TECHNICIAN", "N/A");
+        addUser("sahil", "sahil", "TECHNICIAN", "N/A");
+        addUser("li", "li", "TECHNICIAN", "N/A");
+        addUser("brain", "brain", "TECHNICIAN", "N/A");
     }
 
     // One helper method to add any user — keeps code DRY (no repetition)
@@ -108,9 +108,15 @@ public class ITServiceDeskSystem {
         System.out.println("3. Exit");
         System.out.print("Select option: ");
 
-        int choice = input.nextInt();
-        input.nextLine(); // clear buffer
 
+if (input.hasNextInt()) {
+    int choice = input.nextInt();
+    input.nextLine(); // Clear the newline buffer
+
+    // Check range before entering the switch
+    if (choice < 1 || choice > 3) {
+        System.out.println("Invalid option. Please choose 1, 2, or 3.");
+    } else {
         switch (choice) {
             case 1:
                 signUp();
@@ -122,11 +128,13 @@ public class ITServiceDeskSystem {
                 System.out.println("Goodbye!");
                 System.exit(0);
                 break;
-            default:
-                System.out.println("Invalid option. Try again.");
         }
     }
-
+} else {
+    System.out.println("Invalid input. Please enter a  number only.");
+    input.nextLine(); // Clear the "junk" input from the buffer
+}
+    }
     // SIGN UP (Requester Only)
 
     static void signUp() {
