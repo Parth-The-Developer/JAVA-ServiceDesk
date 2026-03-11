@@ -10,40 +10,43 @@ public class ITServiceDeskSystem {
     static final int MAX_DEVICES = 20;
 
     // ================= USER ARRAYS =================
-    // Parallel arrays storing all system users
     static String[] usernames = new String[MAX_USERS];
     static String[] passwords = new String[MAX_USERS];
     static String[] roles = new String[MAX_USERS]; // REQUESTER / TECHNICIAN / MANAGER
     static String[] requesterIDs = new String[MAX_USERS];
+    static String[] userType = new String[MAX_USERS]; // Student or Faculty
 
     static int totalUsers = 0;
 
     // ================= TICKET ARRAYS =================
-    // Parallel arrays storing ticket information
     static int[] ticketIDs = new int[MAX_TICKETS];
     static String[] ticketRequesterID = new String[MAX_TICKETS];
-    static String[] ticketStatus = new String[MAX_TICKETS];
+    static String[] ticketRequesterType = new String[MAX_TICKETS]; // Student or Faculty
+    static String[] ticketStatus = new String[MAX_TICKETS]; // Open / InProgress / Closed
     static String[] ticketTechnician = new String[MAX_TICKETS];
-    static int[] ticketPriority = new int[MAX_TICKETS];
+    static String[] ticketShortDescription = new String[MAX_TICKETS];
+    static String[] ticketCategory = new String[MAX_TICKETS]; // Password/Network/Software/Hardware/Other
+    static int[] ticketPriority = new int[MAX_TICKETS]; // 1=Critical 5=Low
 
     static int totalTickets = 0;
-    static int nextTicketID = 1000;
+    static int nextTicketID = 100; // starts at 100 as per requirements
 
     // ================= DEVICE ARRAYS =================
-    static int[] deviceIDs = new int[MAX_DEVICES];
-    static String[] deviceType = new String[MAX_DEVICES];
-    static boolean[] deviceAvailable = new boolean[MAX_DEVICES];
-    static int[] deviceTicketLink = new int[MAX_DEVICES];
-    static String[] deviceCheckedOutBy = new String[MAX_DEVICES]; // stores requester ID
+    static String[] deviceIDs = new String[MAX_DEVICES]; // DEV-001 format
+    static String[] deviceType = new String[MAX_DEVICES]; // Laptop / Charger / Hotspot
+    static String[] deviceStatus = new String[MAX_DEVICES]; // Available / CheckedOut
+    static String[] deviceCheckedOutTo = new String[MAX_DEVICES]; // requesterID of borrower
+    static int[] deviceLinkedTicket = new int[MAX_DEVICES]; // linked ticket ID
 
     static int totalDevices = 0;
-    static int nextDeviceID = 500;
+    static int nextDeviceNumber = 1;
 
     // ================= SESSION VARIABLES =================
     static boolean isLoggedIn = false;
     static String currentUsername = "";
     static String currentUserRole = "";
     static String currentRequesterID = "";
+    static String currentUserType = "";
 
     // ================= MAIN METHOD =================
     public static void main(String[] args) {
@@ -51,38 +54,22 @@ public class ITServiceDeskSystem {
         initializeUsers();
         initializeDevices();
 
-        // Dummy ticket for testing
-        ticketIDs[totalTickets] = nextTicketID++;
-        ticketRequesterID[totalTickets] = "N01779255";
-        ticketStatus[totalTickets] = "Open";
-        ticketTechnician[totalTickets] = "Unassigned";
-        ticketPriority[totalTickets] = 3;
-        totalTickets++;
-
         while (true) {
-
             if (!isLoggedIn) {
-
                 displayAuthMenu();
-
             } else {
-
                 if (currentUserRole.equals("MANAGER"))
                     displayManagerMenu();
-
                 else if (currentUserRole.equals("TECHNICIAN"))
                     displayTechnicianMenu();
-
                 else
                     displayRequesterMenu();
             }
         }
     }
 
-    /**
-     * Prompts the user for an integer within a specific range.
-     * Validates that the input is both a number and within bounds.
-     */
+    // ================= INPUT VALIDATION =================
+
     static int getValidIntInput(int min, int max) {
         int choice = 0;
         boolean validChoice = false;
@@ -92,7 +79,7 @@ public class ITServiceDeskSystem {
 
             if (input.hasNextInt()) {
                 choice = input.nextInt();
-                input.nextLine(); // Clear the newline buffer
+                input.nextLine();
 
                 if (choice >= min && choice <= max) {
                     validChoice = true;
@@ -101,7 +88,7 @@ public class ITServiceDeskSystem {
                 }
             } else {
                 System.out.println("Invalid input. Please enter a whole number.");
-                input.nextLine(); // Clear the invalid string
+                input.nextLine();
             }
         }
         return choice;
@@ -110,41 +97,48 @@ public class ITServiceDeskSystem {
     // ================= INITIALIZATION =================
 
     static void initializeUsers() {
-
-        // Technicians
-        addUser("parth", "parth", "TECHNICIAN", "N/A");
-        addUser("sahil", "sahil", "TECHNICIAN", "N/A");
-        addUser("li", "li", "TECHNICIAN", "N/A");
-
-        // Manager
-        addUser("boss", "boss", "MANAGER", "N/A");
+        addUser("sahil", "sahil", "TECHNICIAN", "N/A", "N/A");
+        addUser("lien", "lien", "TECHNICIAN", "N/A", "N/A");
+        addUser("brian", "brian", "TECHNICIAN", "N/A", "N/A");
+        addUser("sas", "sas", "TECHNICIAN", "N/A", "N/A");
+        addUser("hassana", "hassana", "TECHNICIAN", "N/A", "N/A");
+        addUser("boss", "boss", "MANAGER", "N/A", "N/A");
     }
 
     static void initializeDevices() {
-
         addDevice("Laptop");
         addDevice("Laptop");
         addDevice("Charger");
-        addDevice("Hotspot");
+        addDevice("Mouse");
+        addDevice("Mouse+"); // 5th device as required
     }
-static void addDevice(String type) {
 
-    deviceIDs[totalDevices] = nextDeviceID++;
-    deviceType[totalDevices] = type;
-    deviceAvailable[totalDevices] = true;
-    deviceTicketLink[totalDevices] = -1;
-    deviceCheckedOutBy[totalDevices] = "None";  // <-- add this line
+    static void addDevice(String type) {
+        String id = "DEV-";
+        if (nextDeviceNumber < 10)
+            id += "00" + nextDeviceNumber;
+        else if (nextDeviceNumber < 100)
+            id += "0" + nextDeviceNumber;
+        else
+            id += nextDeviceNumber;
 
-    totalDevices++;
-}
+        nextDeviceNumber++;
 
-    static void addUser(String username, String password, String role, String id) {
+        deviceIDs[totalDevices] = id;
+        deviceType[totalDevices] = type;
+        deviceStatus[totalDevices] = "Available";
+        deviceCheckedOutTo[totalDevices] = "";
+        deviceLinkedTicket[totalDevices] = -1;
 
+        totalDevices++;
+    }
+
+    static void addUser(String username, String password, String role, String id, String type) {
         usernames[totalUsers] = username;
         passwords[totalUsers] = password;
         roles[totalUsers] = role;
         requesterIDs[totalUsers] = id;
-
+        userType[totalUsers] = type;
         totalUsers++;
     }
 
@@ -158,7 +152,6 @@ static void addDevice(String type) {
 
         int choice = getValidIntInput(1, 3);
 
-        // Now that we have a guaranteed valid choice, run the switch
         switch (choice) {
             case 1:
                 signUp();
@@ -180,7 +173,6 @@ static void addDevice(String type) {
         String username = input.nextLine();
 
         if (findUserIndex(username) != -1) {
-
             System.out.println("Username already exists.");
             return;
         }
@@ -188,12 +180,20 @@ static void addDevice(String type) {
         System.out.print("Password: ");
         String password = input.nextLine();
 
-        System.out.print("Humber ID: ");
+        System.out.print("Are you a Student or Faculty? ");
+        String type = input.nextLine();
+
+        if (!type.equalsIgnoreCase("Student") && !type.equalsIgnoreCase("Faculty")) {
+            System.out.println("Invalid type. Must be Student or Faculty.");
+            return;
+        }
+
+        System.out.print("Humber ID (e.g. N01234567): ");
         String id = input.nextLine();
 
-        addUser(username, password, "REQUESTER", id);
+        addUser(username, password, "REQUESTER", id, type);
 
-        System.out.println("Signup successful.");
+        System.out.println("Sign up successful as " + type + ".");
     }
 
     // ================= LOGIN =================
@@ -209,7 +209,6 @@ static void addDevice(String type) {
         int index = findUserIndex(username);
 
         if (index == -1 || !passwords[index].equals(password)) {
-
             System.out.println("Invalid login.");
             return;
         }
@@ -218,20 +217,21 @@ static void addDevice(String type) {
         currentUsername = usernames[index];
         currentUserRole = roles[index];
         currentRequesterID = requesterIDs[index];
+        currentUserType = userType[index];
 
-        System.out.println("Login successful.");
+        System.out.println("Login successful! Welcome, " + currentUsername +
+                (roles[index].equals("REQUESTER") ? " (" + userType[index] + ")" : " [" + roles[index] + "]"));
     }
 
     // ================= LOGOUT =================
 
     static void logout() {
-
         isLoggedIn = false;
         currentUsername = "";
         currentUserRole = "";
         currentRequesterID = "";
-
-        System.out.println("Logged out.");
+        currentUserType = "";
+        System.out.println("Logged out successfully.");
     }
 
     // ================= REQUESTER MENU =================
@@ -246,15 +246,12 @@ static void addDevice(String type) {
         int choice = getValidIntInput(1, 3);
 
         switch (choice) {
-
             case 1:
                 createTicket();
                 break;
-
             case 2:
                 viewMyTickets();
                 break;
-
             case 3:
                 logout();
                 break;
@@ -265,28 +262,87 @@ static void addDevice(String type) {
 
     static void createTicket() {
 
-        System.out.print("Enter priority (1 Critical - 5 Low): ");
-        int priority = input.nextInt();
-        input.nextLine();
+        System.out.print("Enter short description of the problem: ");
+        String desc = input.nextLine();
 
-        if (priority < 1 || priority > 5) {
+        System.out.println("Select category:");
+        System.out.println("  1 Password");
+        System.out.println("  2 Network");
+        System.out.println("  3 Software");
+        System.out.println("  4 Hardware");
+        System.out.println("  5 Other");
 
-            System.out.println("Invalid priority.");
-            return;
+        int catChoice = getValidIntInput(1, 5);
+        String category = "";
+        switch (catChoice) {
+            case 1:
+                category = "Password";
+                break;
+            case 2:
+                category = "Network";
+                break;
+            case 3:
+                category = "Software";
+                break;
+            case 4:
+                category = "Hardware";
+                break;
+            case 5:
+                category = "Other";
+                break;
         }
+
+        int priority = getPriorityByCategory(category);
 
         ticketIDs[totalTickets] = nextTicketID++;
         ticketRequesterID[totalTickets] = currentRequesterID;
-        ticketStatus[totalTickets] = "Open";
+        ticketRequesterType[totalTickets] = currentUserType;
+        ticketShortDescription[totalTickets] = desc;
+        ticketCategory[totalTickets] = category;
         ticketPriority[totalTickets] = priority;
+        ticketStatus[totalTickets] = "Open";
         ticketTechnician[totalTickets] = "Unassigned";
 
-        System.out.println("Ticket created with ID: " + ticketIDs[totalTickets]);
+        System.out.println("\n--- Ticket Created Successfully ---");
+        System.out.println("Ticket ID:   " + ticketIDs[totalTickets]);
+        System.out.println("Category:    " + category);
+        System.out.println("Priority:    " + priority + " (" + getPriorityLabel(priority) + ")");
+        System.out.println("Status:      Open");
 
-        // System automatically assigns technician
         autoAssignTechnician(totalTickets);
 
         totalTickets++;
+    }
+
+    // ================= PRIORITY HELPERS =================
+
+    static int getPriorityByCategory(String category) {
+        if (category.equalsIgnoreCase("Password"))
+            return 1;
+        if (category.equalsIgnoreCase("Network"))
+            return 2;
+        if (category.equalsIgnoreCase("Software"))
+            return 3;
+        if (category.equalsIgnoreCase("Hardware"))
+            return 4;
+        return 5;
+    }
+
+    static String getPriorityLabel(int priority) {
+        switch (priority) {
+            case 1:
+                return "Critical";
+            case 2:
+                return "High";
+            case 3:
+                return "Medium";
+            case 4:
+                return "Low";
+            case 5:
+                return "Very Low";
+            default:
+                return "Unknown";
+        }
     }
 
     // ================= AUTO ASSIGN =================
@@ -297,18 +353,20 @@ static void addDevice(String type) {
         String[] techList = new String[MAX_USERS];
 
         for (int i = 0; i < totalUsers; i++) {
-
             if (roles[i].equals("TECHNICIAN")) {
-
                 techList[techCount++] = usernames[i];
             }
         }
 
-        int random = (int) (Math.random() * techCount);
+        if (techCount == 0) {
+            System.out.println("No technicians available for assignment.");
+            return;
+        }
 
+        int random = (int) (Math.random() * techCount);
         ticketTechnician[ticketIndex] = techList[random];
 
-        System.out.println("System auto assigned technician: " + techList[random]);
+        System.out.println("Assigned Technician: " + techList[random]);
     }
 
     // ================= MANAGER MENU =================
@@ -317,22 +375,23 @@ static void addDevice(String type) {
 
         System.out.println("\n===== MANAGER MENU =====");
         System.out.println("1 View All Tickets");
-        System.out.println("2 Change Technician Assignment");
-        System.out.println("3 Logout");
+        System.out.println("2 Reassign Technician");
+        System.out.println("3 View Reports");
+        System.out.println("4 Logout");
 
-        int choice = getValidIntInput(1, 3);
+        int choice = getValidIntInput(1, 4);
 
         switch (choice) {
-
             case 1:
                 viewAllTickets();
                 break;
-
             case 2:
                 managerAssignTechnician();
                 break;
-
             case 3:
+                viewReport();
+                break;
+            case 4:
                 logout();
                 break;
         }
@@ -349,8 +408,13 @@ static void addDevice(String type) {
         int index = findTicketIndexByID(id);
 
         if (index == -1) {
+            System.out.println("Ticket #" + id + " not found.");
+            return;
+        }
 
-            System.out.println("Ticket not found.");
+        // Cannot modify closed tickets
+        if (ticketStatus[index].equals("Closed")) {
+            System.out.println("Ticket #" + id + " is Closed and cannot be modified.");
             return;
         }
 
@@ -360,14 +424,12 @@ static void addDevice(String type) {
         int techIndex = findUserIndex(tech);
 
         if (techIndex == -1 || !roles[techIndex].equals("TECHNICIAN")) {
-
-            System.out.println("Invalid technician.");
+            System.out.println("Invalid technician username.");
             return;
         }
 
         ticketTechnician[index] = tech;
-
-        System.out.println("Manager reassigned technician to: " + tech);
+        System.out.println("Technician reassigned to: " + tech);
     }
 
     // ================= TECHNICIAN MENU =================
@@ -380,7 +442,7 @@ static void addDevice(String type) {
         System.out.println("3 Device Checkout");
         System.out.println("4 Device Return");
         System.out.println("5 Search Ticket by ID");
-        System.out.println("6 View Report");
+        System.out.println("6 View Reports");
         System.out.println("7 Logout");
 
         int choice = getValidIntInput(1, 7);
@@ -410,164 +472,69 @@ static void addDevice(String type) {
         }
     }
 
-    // ================= VIEW TICKETS =================
+    // ================= VIEW ALL TICKETS =================
 
-  static void viewAllTickets() {
+    static void viewAllTickets() {
 
-    for (int i = 0; i < totalTickets; i++) {
+        if (totalTickets == 0) {
+            System.out.println("No tickets in the system.");
+            return;
+        }
 
-        System.out.println("Ticket ID:   " + ticketIDs[i]);
-        System.out.println("Priority:    " + ticketPriority[i]);
-        System.out.println("Status:      " + ticketStatus[i]);
-        System.out.println("Technician:  " + ticketTechnician[i]);
+        System.out.println("\n========== ALL TICKETS ==========");
+        for (int i = 0; i < totalTickets; i++) {
 
-        // Find if any device is linked to this ticket
-        boolean deviceFound = false;
-        for (int j = 0; j < totalDevices; j++) {
-            if (deviceTicketLink[j] == ticketIDs[i]) {
-                System.out.println("Device:      " + deviceIDs[j] + " (" + deviceType[j] + ") → given to " + deviceCheckedOutBy[j]);
-                deviceFound = true;
+            System.out.println("Ticket ID:    " + ticketIDs[i]);
+            System.out.println("Requester:    " + ticketRequesterID[i] + " (" + ticketRequesterType[i] + ")");
+            System.out.println("Description:  " + ticketShortDescription[i]);
+            System.out.println("Category:     " + ticketCategory[i]);
+            System.out.println("Priority:     " + ticketPriority[i] + " - " + getPriorityLabel(ticketPriority[i]));
+            System.out.println("Status:       " + ticketStatus[i]);
+            System.out.println("Technician:   " + ticketTechnician[i]);
+
+            boolean deviceFound = false;
+            for (int j = 0; j < totalDevices; j++) {
+                if (deviceLinkedTicket[j] == ticketIDs[i]) {
+                    System.out.println("Device:       " + deviceIDs[j] + " (" + deviceType[j] + ") given to "
+                            + deviceCheckedOutTo[j]);
+                    deviceFound = true;
+                }
             }
-        }
-        if (!deviceFound) {
-            System.out.println("Device:      None assigned");
-        }
+            if (!deviceFound) {
+                System.out.println("Device:       None assigned");
+            }
 
-        System.out.println("----------------------");
+            System.out.println("----------------------------------");
+        }
     }
-}
+
+    // ================= VIEW MY TICKETS =================
 
     static void viewMyTickets() {
 
+        boolean found = false;
+
+        System.out.println("\n========== MY TICKETS ==========");
         for (int i = 0; i < totalTickets; i++) {
 
             if (ticketRequesterID[i].equals(currentRequesterID)) {
-
-                System.out.println("Ticket ID: " + ticketIDs[i]);
-                System.out.println("Priority: " + ticketPriority[i]);
-                System.out.println("Status: " + ticketStatus[i]);
-                System.out.println("Technician: " + ticketTechnician[i]);
-                System.out.println("----------------------");
-            }
-        }
-    }
-
-    // ================= UPDATE STATUS =================
-
-    static void updateTicketStatus() {
-
-        System.out.print("Ticket ID: ");
-        int id = input.nextInt();
-        input.nextLine();
-
-        int index = findTicketIndexByID(id);
-
-        if (index == -1) {
-            System.out.println("Ticket not found.");
-            return;
-        }
-
-        // Only the assigned technician OR a manager can update
-        if (!currentUserRole.equals("MANAGER") && !ticketTechnician[index].equals(currentUsername)) {
-            System.out.println("Access denied. You are not assigned to this ticket.");
-            return;
-        }
-
-        if (ticketStatus[index].equals("Closed")) {
-            System.out.println("Closed tickets cannot be modified.");
-            return;
-        }
-
-        System.out.println("1 Open");
-        System.out.println("2 In Progress");
-        System.out.println("3 Closed");
-
-        int choice = getValidIntInput(1, 3);
-
-        if (choice == 1)
-            ticketStatus[index] = "Open";
-        if (choice == 2)
-            ticketStatus[index] = "In Progress";
-        if (choice == 3)
-            ticketStatus[index] = "Closed";
-
-        System.out.println("Ticket status updated to: " + ticketStatus[index]);
-    }
-
-    // ================= DEVICE CHECKOUT =================
-
-  static void deviceCheckout() {
-
-    System.out.print("Enter Ticket ID this device is for: ");
-    int ticketID = input.nextInt();
-    input.nextLine();
-
-    int ticketIndex = findTicketIndexByID(ticketID);
-
-    if (ticketIndex == -1) {
-        System.out.println("Ticket not found.");
-        return;
-    }
-
-    // Only the assigned technician can checkout for this ticket
-    if (!ticketTechnician[ticketIndex].equals(currentUsername)) {
-        System.out.println("Access denied. You are not assigned to ticket #" + ticketID);
-        return;
-    }
-
-    System.out.println("Available Devices:");
-    boolean anyAvailable = false;
-
-    for (int i = 0; i < totalDevices; i++) {
-        if (deviceAvailable[i]) {
-            System.out.println("  ID: " + deviceIDs[i] + " | Type: " + deviceType[i]);
-            anyAvailable = true;
-        }
-    }
-
-    if (!anyAvailable) {
-        System.out.println("No devices available.");
-        return;
-    }
-
-    System.out.print("Enter Device ID to checkout: ");
-    int devID = input.nextInt();
-    input.nextLine();
-
-    for (int i = 0; i < totalDevices; i++) {
-        if (deviceIDs[i] == devID && deviceAvailable[i]) {
-            deviceAvailable[i] = false;
-            deviceTicketLink[i] = ticketID;
-            deviceCheckedOutBy[i] = ticketRequesterID[ticketIndex]; // who received it
-            System.out.println("Device " + deviceIDs[i] + " (" + deviceType[i] + ") given to requester " + deviceCheckedOutBy[i] + " for Ticket #" + ticketID);
-            return;
-        }
-    }
-
-    System.out.println("Device not found or not available.");
-}
-
-
-
-    // ================= DEVICE RETURN =================
-    static void deviceReturn() {
-
-        System.out.print("Enter Device ID: ");
-        int id = input.nextInt();
-        input.nextLine(); // <-- was missing, caused input skip bugs
-
-        for (int i = 0; i < totalDevices; i++) {
-            if (deviceIDs[i] == id) {
-                deviceAvailable[i] = true;
-                System.out.println("Device " + deviceIDs[i] + " (" + deviceType[i] + ") returned.");
-                return;
+                found = true;
+                System.out.println("Ticket ID:   " + ticketIDs[i]);
+                System.out.println("Description: " + ticketShortDescription[i]);
+                System.out.println("Category:    " + ticketCategory[i]);
+                System.out.println("Priority:    " + ticketPriority[i] + " - " + getPriorityLabel(ticketPriority[i]));
+                System.out.println("Status:      " + ticketStatus[i]);
+                System.out.println("Technician:  " + ticketTechnician[i]);
+                System.out.println("----------------------------------");
             }
         }
 
-        System.out.println("Device ID not found.");
+        if (!found) {
+            System.out.println("You have no tickets.");
+        }
     }
 
-    // ======Search Ticket by ID==================
+    // ================= SEARCH TICKET BY ID =================
 
     static void searchTicketByID() {
 
@@ -578,77 +545,270 @@ static void addDevice(String type) {
         int index = findTicketIndexByID(id);
 
         if (index == -1) {
-            System.out.println("Ticket not found.");
+            System.out.println("Ticket #" + id + " not found.");
             return;
         }
 
-        System.out.println("Ticket ID: " + ticketIDs[index]);
-        System.out.println("Requester ID: " + ticketRequesterID[index]);
-        System.out.println("Priority: " + ticketPriority[index]);
-        System.out.println("Status: " + ticketStatus[index]);
-        System.out.println("Technician: " + ticketTechnician[index]);
-        System.out.println("----------------------");
+        System.out.println("\n--- Ticket Found ---");
+        System.out.println("Ticket ID:    " + ticketIDs[index]);
+        System.out.println("Requester:    " + ticketRequesterID[index] + " (" + ticketRequesterType[index] + ")");
+        System.out.println("Description:  " + ticketShortDescription[index]);
+        System.out.println("Category:     " + ticketCategory[index]);
+        System.out.println("Priority:     " + ticketPriority[index] + " - " + getPriorityLabel(ticketPriority[index]));
+        System.out.println("Status:       " + ticketStatus[index]);
+        System.out.println("Technician:   " + ticketTechnician[index]);
+        System.out.println("--------------------");
+    }
+
+    // ================= UPDATE TICKET STATUS =================
+
+    static void updateTicketStatus() {
+
+        System.out.print("Enter Ticket ID: ");
+        int id = input.nextInt();
+        input.nextLine();
+
+        int index = findTicketIndexByID(id);
+
+        if (index == -1) {
+            System.out.println("Ticket #" + id + " not found.");
+            return;
+        }
+
+        // Only assigned technician OR manager can update
+        if (!currentUserRole.equals("MANAGER") && !ticketTechnician[index].equals(currentUsername)) {
+            System.out.println("Access denied. You are not assigned to this ticket.");
+            return;
+        }
+
+        // Cannot modify closed tickets
+        if (ticketStatus[index].equals("Closed")) {
+            System.out.println("Ticket #" + id + " is Closed and cannot be modified.");
+            return;
+        }
+
+        System.out.println("Current status: " + ticketStatus[index]);
+        System.out.println("Select new status:");
+
+        // Enforce status flow: Open -> InProgress -> Closed
+        if (ticketStatus[index].equals("Open")) {
+            System.out.println("  1 InProgress");
+            System.out.println("  2 Closed");
+            int choice = getValidIntInput(1, 2);
+            ticketStatus[index] = (choice == 1) ? "InProgress" : "Closed";
+
+        } else if (ticketStatus[index].equals("InProgress")) {
+            System.out.println("  1 Closed");
+            getValidIntInput(1, 1);
+            ticketStatus[index] = "Closed";
+        }
+
+        System.out.println("Ticket #" + id + " status updated to: " + ticketStatus[index]);
+    }
+
+    // ================= DEVICE CHECKOUT =================
+
+    static void deviceCheckout() {
+
+        System.out.print("Enter Ticket ID this device is for: ");
+        int ticketID = input.nextInt();
+        input.nextLine();
+
+        int ticketIndex = findTicketIndexByID(ticketID);
+
+        if (ticketIndex == -1) {
+            System.out.println("Ticket #" + ticketID + " not found.");
+            return;
+        }
+
+        // Cannot checkout device for a closed ticket
+        if (ticketStatus[ticketIndex].equals("Closed")) {
+            System.out.println("Cannot checkout device — Ticket #" + ticketID + " is Closed.");
+            return;
+        }
+
+        // Only assigned technician can checkout
+        if (!ticketTechnician[ticketIndex].equals(currentUsername)) {
+            System.out.println("Access denied. You are not assigned to Ticket #" + ticketID + ".");
+            return;
+        }
+
+        // Show available devices
+        System.out.println("\nAvailable Devices:");
+        boolean anyAvailable = false;
+        for (int i = 0; i < totalDevices; i++) {
+            if (deviceStatus[i].equals("Available")) {
+                System.out.println("  " + deviceIDs[i] + " | " + deviceType[i]);
+                anyAvailable = true;
+            }
+        }
+
+        if (!anyAvailable) {
+            System.out.println("No devices currently available.");
+            return;
+        }
+
+        System.out.print("Enter Device ID to checkout (e.g. DEV-001): ");
+        String devID = input.nextLine();
+
+        int devIndex = findDeviceIndexByID(devID);
+
+        if (devIndex == -1) {
+            System.out.println("Device " + devID + " not found.");
+            return;
+        }
+
+        if (deviceStatus[devIndex].equals("CheckedOut")) {
+            System.out.println("Device " + devID + " is already checked out.");
+            return;
+        }
+
+        deviceStatus[devIndex] = "CheckedOut";
+        deviceCheckedOutTo[devIndex] = ticketRequesterID[ticketIndex];
+        deviceLinkedTicket[devIndex] = ticketID;
+
+        System.out.println("Device " + deviceIDs[devIndex] + " (" + deviceType[devIndex] +
+                ") checked out to " + deviceCheckedOutTo[devIndex] +
+                " for Ticket #" + ticketID + ".");
+    }
+
+    // ================= DEVICE RETURN =================
+
+    static void deviceReturn() {
+
+        System.out.print("Enter Device ID to return (e.g. DEV-001): ");
+        String devID = input.nextLine();
+
+        int devIndex = findDeviceIndexByID(devID);
+
+        if (devIndex == -1) {
+            System.out.println("Device " + devID + " not found.");
+            return;
+        }
+
+        if (deviceStatus[devIndex].equals("Available")) {
+            System.out.println("Device " + devID + " is already available — not checked out.");
+            return;
+        }
+
+        deviceStatus[devIndex] = "Available";
+        deviceCheckedOutTo[devIndex] = "";
+        deviceLinkedTicket[devIndex] = -1;
+
+        System.out.println("Device " + deviceIDs[devIndex] + " (" + deviceType[devIndex] + ") returned successfully.");
     }
 
     // ================= VIEW REPORT =================
+
     static void viewReport() {
 
-        System.out.println("\n===== SYSTEM REPORT =====");
+        System.out.println("\n============ SYSTEM REPORT ============");
 
-        // Ticket summary
+        // --- Ticket count by status ---
         int open = 0, inProgress = 0, closed = 0;
         for (int i = 0; i < totalTickets; i++) {
             if (ticketStatus[i].equals("Open"))
                 open++;
-            else if (ticketStatus[i].equals("In Progress"))
+            else if (ticketStatus[i].equals("InProgress"))
                 inProgress++;
             else if (ticketStatus[i].equals("Closed"))
                 closed++;
         }
 
-        System.out.println("--- Tickets ---");
-        System.out.println("Total:       " + totalTickets);
+        System.out.println("--- Tickets by Status ---");
         System.out.println("Open:        " + open);
         System.out.println("In Progress: " + inProgress);
         System.out.println("Closed:      " + closed);
+        System.out.println("Total:       " + totalTickets);
 
-        // Device summary
+        // --- Ticket count by category ---
+        int password = 0, network = 0, software = 0, hardware = 0, other = 0;
+        for (int i = 0; i < totalTickets; i++) {
+            if (ticketCategory[i] == null)
+                continue;
+            if (ticketCategory[i].equalsIgnoreCase("Password"))
+                password++;
+            else if (ticketCategory[i].equalsIgnoreCase("Network"))
+                network++;
+            else if (ticketCategory[i].equalsIgnoreCase("Software"))
+                software++;
+            else if (ticketCategory[i].equalsIgnoreCase("Hardware"))
+                hardware++;
+            else
+                other++;
+        }
+
+        System.out.println("\n--- Tickets by Category ---");
+        System.out.println("Password: " + password);
+        System.out.println("Network:  " + network);
+        System.out.println("Software: " + software);
+        System.out.println("Hardware: " + hardware);
+        System.out.println("Other:    " + other);
+
+        // --- Device availability ---
         int available = 0, checkedOut = 0;
         for (int i = 0; i < totalDevices; i++) {
-            if (deviceAvailable[i])
+            if (deviceStatus[i].equals("Available"))
                 available++;
             else
                 checkedOut++;
         }
 
-        System.out.println("--- Devices ---");
-        System.out.println("Total:        " + totalDevices);
-        System.out.println("Available:    " + available);
-        System.out.println("Checked Out:  " + checkedOut);
-        System.out.println("=========================");
+        System.out.println("\n--- Device Availability ---");
+        System.out.println("Total:       " + totalDevices);
+        System.out.println("Available:   " + available);
+        System.out.println("Checked Out: " + checkedOut);
+
+        for (int i = 0; i < totalDevices; i++) {
+            if (deviceStatus[i].equals("CheckedOut")) {
+                System.out.println("  " + deviceIDs[i] + " (" + deviceType[i] +
+                        ") -> Ticket #" + deviceLinkedTicket[i] +
+                        " -> Requester: " + deviceCheckedOutTo[i]);
+            }
+        }
+
+        // --- Technician workload ---
+        System.out.println("\n--- Technician Workload (Open Tickets) ---");
+        for (int i = 0; i < totalUsers; i++) {
+            if (roles[i].equals("TECHNICIAN")) {
+                int count = 0;
+                for (int j = 0; j < totalTickets; j++) {
+                    if (ticketTechnician[j] != null &&
+                            ticketTechnician[j].equals(usernames[i]) &&
+                            !ticketStatus[j].equals("Closed")) {
+                        count++;
+                    }
+                }
+                System.out.println(usernames[i] + ": " + count + " open ticket(s)");
+            }
+        }
+
+        System.out.println("=======================================");
     }
 
     // ================= HELPERS =================
 
     static int findUserIndex(String username) {
-
         for (int i = 0; i < totalUsers; i++) {
-
             if (usernames[i].equals(username))
                 return i;
         }
-
         return -1;
     }
 
     static int findTicketIndexByID(int id) {
-
         for (int i = 0; i < totalTickets; i++) {
-
             if (ticketIDs[i] == id)
                 return i;
         }
+        return -1;
+    }
 
+    static int findDeviceIndexByID(String id) {
+        for (int i = 0; i < totalDevices; i++) {
+            if (deviceIDs[i].equalsIgnoreCase(id))
+                return i;
+        }
         return -1;
     }
 }
